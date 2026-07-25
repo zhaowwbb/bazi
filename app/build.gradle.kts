@@ -6,14 +6,14 @@ plugins {
 
 android {
     namespace = "com.rick.bazi"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.rick.bazi"
         minSdk = 25
-        targetSdk = 35
-        versionCode = 13
-        versionName = "1.8"
+        targetSdk = 36
+        versionCode = 15
+        versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
