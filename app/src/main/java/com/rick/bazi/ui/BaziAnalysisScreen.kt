@@ -22,7 +22,6 @@ import com.rick.bazi.BaziScreen
 import com.rick.bazi.data.*
 import com.rick.bazi.ui.theme.BaziTheme
 import com.rick.bazi.util.*
-import com.rick.bazi.util.BaziYongShenAnalyzer
 import com.rick.bazi.util.BaziFormatter.convertTianganToChar
 import com.rick.bazi.util.BaziFormatter.convertDizhiToChar
 import com.rick.bazi.util.BaziFormatter.formatTianganDizhi
@@ -54,20 +53,6 @@ fun BaziAppAnalysisScreen(
     modifier: Modifier = Modifier
 ) {
     val baziData = baziInfo.baziData
-
-    // 确保八字已经分析
-    LaunchedEffect(baziData) {
-        if (baziData.yongShenList.isEmpty()) {
-            // 先计算五行权重和根气
-//            WuXingWeightCalculator.calculateTotalWuXingWeights(baziData)
-//            RootCounter.calculateRootCounts(baziData)
-
-            // 选择核心用神
-//            PrimaryYongShenSelector.selectAndUpdate(baziData)
-
-//            BaziYongShenAnalyzer.analyze(baziData)
-        }
-    }
 
     Scaffold(
         topBar = {

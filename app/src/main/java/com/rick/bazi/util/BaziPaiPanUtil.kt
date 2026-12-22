@@ -13,7 +13,6 @@ import com.tyme.solar.SolarTerm
 import com.tyme.solar.SolarTime
 import java.time.LocalDate
 import java.util.Calendar
-import com.rick.bazi.util.BaziYongShenAnalyzer.analyze
 
 class BaziPaiPanUtil {
 
@@ -87,7 +86,6 @@ class BaziPaiPanUtil {
         data.yongShenPickMode = baziInfo.yongShenPickModeStr
 
         RootCounter.calculateRootCounts(data)
-//        WuXingWeightCalculator.calculateTotalWuXingWeights(data)
 
         calculateTotalWuXingWeightsV2(data)
 
@@ -97,15 +95,6 @@ class BaziPaiPanUtil {
 
         val gj = determineBaziGeJu(data)
         data.gj = gj
-//        println("格局：${gj}")
-
-//        GeJuUtil().getGJ(data)
-
-//        analyze(data)
-//        WuXingWeightCalculator.calculateTotalWuXingWeights(data)
-
-        // 选择核心用神
-//        PrimaryYongShenSelector.selectAndUpdate(data)
 
         val result = determineYongXiJi(
             data = data,
