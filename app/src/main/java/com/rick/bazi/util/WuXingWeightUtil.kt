@@ -559,11 +559,11 @@ fun calculateDayMasterStrength(baziData: BaziData): DayMasterStrength {
 //    }
 
     val strengthLevel = when {
-        percent > 75f -> StrengthLevel.VERY_STRONG
-        percent >= 60f -> StrengthLevel.STRONG
-        percent >= 40f -> StrengthLevel.MEDIUM
-        percent >= 25f -> StrengthLevel.WEAK
-        else -> StrengthLevel.VERY_WEAK
+        percent > 75f -> StrengthLevel.STRONG
+        percent >= 60f -> StrengthLevel.SLIGHTLY_STRONG
+        percent >= 40f -> StrengthLevel.BALANCED
+        percent >= 25f -> StrengthLevel.SLIGHTLY_WEAK
+        else -> StrengthLevel.WEAK
     }
 
 //    baziData.strengthLevel = strengthLevel
@@ -572,11 +572,15 @@ fun calculateDayMasterStrength(baziData: BaziData): DayMasterStrength {
 
     return DayMasterStrength(
         wuxing = dayMasterWx,
-        score = totalScore.toInt(),
-        isSeasonStrong = isSeasonStrong,
+        level = strengthLevel,
+        deLing = isSeasonStrong,
+        deLingScore = 0f,
         rootCount = totalRootCount,
-        supportWeight = supportScore,
-        strengthLevel = strengthLevel
+        deDiScore = 0f,
+        deShiScore = 0f,
+        helpScore = 0f,
+        drainScore = 0f,
+        ratio = 0f
     )
 }
 

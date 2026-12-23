@@ -36,6 +36,7 @@ import com.rick.bazi.data.MALE
 import com.rick.bazi.ui.theme.BaziTheme
 import com.rick.bazi.util.BaziPaiPanUtil
 import com.rick.bazi.util.DateUtils
+import com.rick.bazi.util.DayMasterJudgeSettings
 import java.util.Calendar
 import androidx.compose.foundation.shape.CircleShape
 
@@ -331,7 +332,8 @@ fun BaziStartScreen(
                                 currentMinute,
                                 selectedValue,
                                 baziModel,
-                                baziInfo
+                                baziInfo,
+                                DayMasterJudgeSettings.get(context)
                             )
                             baziModel.setBaziDataFromObject(baziData)
 

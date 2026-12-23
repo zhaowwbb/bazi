@@ -266,32 +266,34 @@ fun determineYongXiJi(
             yongShenReason = "日主占比${String.format("%.1f%%", dayMasterPercent)}，从格，顺其弱势，喜克泄耗"
         }
 
-        // 日主极强
-        strengthLevel == StrengthLevel.VERY_STRONG || dayMasterPercent > 75f -> {
-            candidateYongSet = setOf(keWo, woSheng, woKe)  // 喜克泄耗
-            candidateJiSet = setOf(shengWo, tongWo)        // 忌生扶
-            yongShenReason = "日主极强（${String.format("%.1f%%", dayMasterPercent)}），喜克泄耗，忌生扶"
+        strengthLevel == StrengthLevel.ZHUAN_WANG -> {
+            candidateYongSet = setOf(shengWo, tongWo)
+            candidateJiSet = setOf(keWo, woSheng, woKe)
+            yongShenReason = "日主专旺（${String.format("%.1f%%", dayMasterPercent)}），顺其旺势，喜生扶"
         }
 
-        // 日主偏强
-        strengthLevel == StrengthLevel.STRONG || dayMasterPercent >= 60f -> {
+        strengthLevel == StrengthLevel.FOLLOW -> {
+            candidateYongSet = setOf(keWo, woSheng, woKe)
+            candidateJiSet = setOf(shengWo, tongWo)
+            yongShenReason = "日主从格（${String.format("%.1f%%", dayMasterPercent)}），顺其弱势，喜克泄耗"
+        }
+
+        strengthLevel == StrengthLevel.STRONG -> {
+            candidateYongSet = setOf(keWo, woSheng, woKe)
+            candidateJiSet = setOf(shengWo, tongWo)
+            yongShenReason = "日主身强（${String.format("%.1f%%", dayMasterPercent)}），喜克泄耗，忌生扶"
+        }
+
+        strengthLevel == StrengthLevel.SLIGHTLY_STRONG -> {
             candidateYongSet = setOf(keWo, woSheng, woKe)
             candidateJiSet = setOf(shengWo, tongWo)
             yongShenReason = "日主偏强（${String.format("%.1f%%", dayMasterPercent)}），喜克泄耗，忌生扶"
         }
 
-        // 日主偏弱
-        strengthLevel == StrengthLevel.WEAK || dayMasterPercent >= 25f -> {
-            candidateYongSet = setOf(shengWo, tongWo)      // 喜生扶
-            candidateJiSet = setOf(keWo, woSheng, woKe)    // 忌克泄耗
-            yongShenReason = "日主偏弱（${String.format("%.1f%%", dayMasterPercent)}），喜生扶，忌克泄耗"
-        }
-
-        // 日主极弱
-        strengthLevel == StrengthLevel.VERY_WEAK || dayMasterPercent < 25f -> {
+        strengthLevel == StrengthLevel.SLIGHTLY_WEAK || strengthLevel == StrengthLevel.WEAK -> {
             candidateYongSet = setOf(shengWo, tongWo)
             candidateJiSet = setOf(keWo, woSheng, woKe)
-            yongShenReason = "日主极弱（${String.format("%.1f%%", dayMasterPercent)}），急需生扶，忌克泄耗"
+            yongShenReason = "日主偏弱（${String.format("%.1f%%", dayMasterPercent)}），喜生扶，忌克泄耗"
         }
 
         // 中和

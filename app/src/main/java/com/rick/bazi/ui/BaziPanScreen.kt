@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.rick.bazi.BaziScreen
 import com.rick.bazi.data.BaziInfo
 import com.rick.bazi.data.BaziUIDataGenerator
 import com.rick.bazi.data.TianGan
@@ -89,10 +90,16 @@ fun BaZiPanScreen(
                         Icon(Icons.Default.ArrowBack, null)
                     }
                 },
+                actions = {
+                    IconButton(onClick = { navController.navigate(BaziScreen.Settings.name) }) {
+                        Icon(Icons.Default.Settings, contentDescription = "设置")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color(0xFF667eea),
                     titleContentColor = Color.White,
-                    navigationIconContentColor = Color.White
+                    navigationIconContentColor = Color.White,
+                    actionIconContentColor = Color.White
                 )
             )
         }

@@ -74,11 +74,15 @@ data class BaziData(
     var dayMasterWeightPercent : Float = 0f,
     var dayMasterStrength :DayMasterStrength = DayMasterStrength(
         wuxing = WuXing.WUXING_JIN,
-        score = 0f.toInt(),
-        isSeasonStrong = false,
+        level = StrengthLevel.BALANCED,
+        deLing = false,
+        deLingScore = 0f,
         rootCount = 0,
-        supportWeight = 0f,
-        strengthLevel = StrengthLevel.MEDIUM
+        deDiScore = 0f,
+        deShiScore = 0f,
+        helpScore = 0f,
+        drainScore = 0f,
+        ratio = 0f
     ),
     var yongXiJiResult : YongXiJiResult = YongXiJiResult(
         yongShen = WuXing.WUXING_JIN,
@@ -91,7 +95,7 @@ data class BaziData(
         tiaoHouShen = WuXing.WUXING_JIN,
         tongGuanShen = WuXing.WUXING_JIN,
         dayMasterPercent = 0f,
-        strengthLevel = StrengthLevel.MEDIUM,
+        strengthLevel = StrengthLevel.BALANCED,
         patternType = PatternType.ZHENG_GE
     ),
 

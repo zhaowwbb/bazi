@@ -39,7 +39,7 @@ object BaziYongShenAnalyzer {
         data.tuWeight = weights[WuXing.WUXING_TU] ?: 0f
 
         // 2. 计算日主强度
-        val dayMasterStrength = calculateDayMasterStrength(data)
+        val dayMasterStrength = WeightPercentDayMasterCalculator().calculate(data)
         val dayMasterWx = getTianGanWuxing(data.dayTiangan)
 
         // 3. 获取月令五行
@@ -50,10 +50,12 @@ object BaziYongShenAnalyzer {
         val balance = analyzer.analyzeBalance(weights)
 
         // 5. 判断日主强弱等级
-        val isStrong = dayMasterStrength.strengthLevel == StrengthLevel.STRONG ||
-                dayMasterStrength.strengthLevel == StrengthLevel.VERY_STRONG
-        val isWeak = dayMasterStrength.strengthLevel == StrengthLevel.WEAK ||
-                dayMasterStrength.strengthLevel == StrengthLevel.VERY_WEAK
+        val isStrong = dayMasterStrength.level == StrengthLevel.ZHUAN_WANG ||
+                dayMasterStrength.level == StrengthLevel.STRONG ||
+                dayMasterStrength.level == StrengthLevel.SLIGHTLY_STRONG
+        val isWeak = dayMasterStrength.level == StrengthLevel.SLIGHTLY_WEAK ||
+                dayMasterStrength.level == StrengthLevel.WEAK ||
+                dayMasterStrength.level == StrengthLevel.FOLLOW
 
         // 6. 计算用神、忌神、喜神
         val yongShenList = mutableListOf<ShiShen>()

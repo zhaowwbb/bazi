@@ -8,6 +8,7 @@ import com.rick.bazi.data.BaziInfo
 import com.rick.bazi.data.DiZhi
 import com.rick.bazi.data.TianGan
 import com.rick.bazi.data.TianGanDiZhi
+import com.rick.bazi.model.DayMasterJudgeMethod
 import com.rick.bazi.ui.BaziViewModel
 import com.tyme.solar.SolarTerm
 import com.tyme.solar.SolarTime
@@ -24,7 +25,8 @@ class BaziPaiPanUtil {
         minute: Int,
         gender: String,
         baziModel: BaziViewModel,
-        baziInfo: BaziInfo
+        baziInfo: BaziInfo,
+        method: DayMasterJudgeMethod
     ): BaziData {
 
         println("Bazi Paipan[New]: year=$year,month=$month,day=$day,hour=$hour,minute=$minute, gender=$gender ")
@@ -89,7 +91,7 @@ class BaziPaiPanUtil {
 
         calculateTotalWuXingWeightsV2(data)
 
-        val dayMasterStrength = calculateDayMasterStrength(data)
+        val dayMasterStrength = dayMasterStrengthCalculator(method).calculate(data)
         data.dayMasterStrength = dayMasterStrength
         println("data.dayMasterStrength：${data.dayMasterStrength}")
 
@@ -99,7 +101,7 @@ class BaziPaiPanUtil {
         val result = determineYongXiJi(
             data = data,
             weights = data.weights,
-            strengthLevel = dayMasterStrength.strengthLevel,
+            strengthLevel = dayMasterStrength.level,
             dayMasterPercent = data.dayMasterWeightPercent
         )
 //        data.yongXiJiResult = result

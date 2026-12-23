@@ -12,6 +12,7 @@
     <string name="tiangan_sheng_label">生助</string>
     <string name="tiangan_ke_label">克</string>
     <string name="app_bazi_title">八字排盘软件</string>
+    <string name="app_bazi_settings">设置</string>
     <string name="app_bazi_confirm_privacy">隐私政策</string>
     <string name="app_bazi_confirm_privacy_yes">同意</string>
     <string name="app_bazi_confirm_privacy_no">不同意</string>

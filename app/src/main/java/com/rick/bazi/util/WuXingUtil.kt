@@ -668,7 +668,10 @@ class WuXingUtil {
     }
 
     fun isBaziStrong(data: BaziData): Boolean {
-        if(data.dayMasterStrength.strengthLevel == StrengthLevel.VERY_STRONG || data.dayMasterStrength.strengthLevel == StrengthLevel.STRONG){
+        if (data.dayMasterStrength.level == StrengthLevel.ZHUAN_WANG ||
+            data.dayMasterStrength.level == StrengthLevel.STRONG ||
+            data.dayMasterStrength.level == StrengthLevel.SLIGHTLY_STRONG
+        ) {
             return true
         }
         return false

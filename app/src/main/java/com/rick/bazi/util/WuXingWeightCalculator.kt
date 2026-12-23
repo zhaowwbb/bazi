@@ -308,17 +308,21 @@ object WuXingWeightCalculator {
 
         return DayMasterStrength(
             wuxing = dayMasterWuxing,
-            score = strengthScore,
-            isSeasonStrong = isSeasonStrong,
+            level = when {
+                strengthScore >= 8 -> StrengthLevel.STRONG
+                strengthScore >= 6 -> StrengthLevel.SLIGHTLY_STRONG
+                strengthScore >= 4 -> StrengthLevel.BALANCED
+                strengthScore >= 2 -> StrengthLevel.SLIGHTLY_WEAK
+                else -> StrengthLevel.WEAK
+            },
+            deLing = isSeasonStrong,
+            deLingScore = 0f,
             rootCount = rootCount,
-            supportWeight = supportWeight,
-            strengthLevel = when {
-                strengthScore >= 8 -> StrengthLevel.VERY_STRONG
-                strengthScore >= 6 -> StrengthLevel.STRONG
-                strengthScore >= 4 -> StrengthLevel.MEDIUM
-                strengthScore >= 2 -> StrengthLevel.WEAK
-                else -> StrengthLevel.VERY_WEAK
-            }
+            deDiScore = 0f,
+            deShiScore = 0f,
+            helpScore = 0f,
+            drainScore = 0f,
+            ratio = 0f
         )
     }
 

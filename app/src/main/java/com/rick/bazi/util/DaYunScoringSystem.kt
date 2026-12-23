@@ -409,11 +409,12 @@ object DaYunScoringSystem {
         val dayMasterWx = getTianGanWuxing(data.dayTiangan)
         val dayMasterStrength = WuXingWeightCalculator.calculateDayMasterStrength(data)
 
-        logMessages.add("  【日主强弱】日主${convertTianganToChar(data.dayTiangan)}（${getWuXingText(dayMasterWx)}）强度等级=${dayMasterStrength.strengthLevel.name}")
+        logMessages.add("  【日主强弱】日主${convertTianganToChar(data.dayTiangan)}（${getWuXingText(dayMasterWx)}）强度等级=${dayMasterStrength.level.name}")
 
         // 日主过强时，喜克泄耗
-        if (dayMasterStrength.strengthLevel == StrengthLevel.VERY_STRONG ||
-            dayMasterStrength.strengthLevel == StrengthLevel.STRONG
+        if (dayMasterStrength.level == StrengthLevel.ZHUAN_WANG ||
+            dayMasterStrength.level == StrengthLevel.STRONG ||
+            dayMasterStrength.level == StrengthLevel.SLIGHTLY_STRONG
         ) {
             // 克日主的五行加分
             if (isKe(tgWx, dayMasterWx)) {
@@ -436,8 +437,9 @@ object DaYunScoringSystem {
         }
 
         // 日主过弱时，喜生扶
-        if (dayMasterStrength.strengthLevel == StrengthLevel.VERY_WEAK ||
-            dayMasterStrength.strengthLevel == StrengthLevel.WEAK
+        if (dayMasterStrength.level == StrengthLevel.SLIGHTLY_WEAK ||
+            dayMasterStrength.level == StrengthLevel.WEAK ||
+            dayMasterStrength.level == StrengthLevel.FOLLOW
         ) {
             // 生日主的五行加分
             if (isSheng(dayMasterWx, tgWx)) {
@@ -460,7 +462,7 @@ object DaYunScoringSystem {
         }
 
         // 日主中和时，不做修正
-        if (dayMasterStrength.strengthLevel == StrengthLevel.MEDIUM) {
+        if (dayMasterStrength.level == StrengthLevel.BALANCED) {
             logMessages.add("  【日主强弱】日主中和，无需修正")
         }
 

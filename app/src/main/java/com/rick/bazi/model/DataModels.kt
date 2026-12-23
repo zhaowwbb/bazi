@@ -81,22 +81,33 @@ data class PeachBlossomYear(
 /**
  * 日主强度数据类
  */
+enum class StrengthLevel {
+    ZHUAN_WANG,       // 专旺
+    STRONG,           // 身强
+    SLIGHTLY_STRONG,  // 偏强
+    BALANCED,         // 中和
+    SLIGHTLY_WEAK,    // 偏弱
+    WEAK,             // 身弱
+    FOLLOW            // 从格
+}
+
+enum class DayMasterJudgeMethod {
+    WEIGHT_PERCENT,   // 现有：日主五行占比
+    SUPPORT_RATIO     // 新：帮身 /（帮身 + 克泄耗）
+}
+
 data class DayMasterStrength(
     val wuxing: WuXing,
-    val score: Int,
-    val isSeasonStrong: Boolean,
+    val level: StrengthLevel,
+    val deLing: Boolean,
+    val deLingScore: Float,
     val rootCount: Int,
-    val supportWeight: Float,
-    val strengthLevel: StrengthLevel
+    val deDiScore: Float,
+    val deShiScore: Float,
+    val helpScore: Float,
+    val drainScore: Float,
+    val ratio: Float
 )
-
-enum class StrengthLevel {
-    VERY_WEAK,   // 很弱
-    WEAK,        // 弱
-    MEDIUM,      // 中等
-    STRONG,      // 强
-    VERY_STRONG  // 很强
-}
 
 /**
  * 用神、喜神、忌神计算结果

@@ -344,8 +344,9 @@ object LiuNianScoringSystem {
         logicDescriptions.add("【流年与日主关系修正】")
 
         // 日主过强时，喜克泄耗
-        if (dayMasterStrength.strengthLevel == StrengthLevel.VERY_STRONG ||
-            dayMasterStrength.strengthLevel == StrengthLevel.STRONG
+        if (dayMasterStrength.level == StrengthLevel.ZHUAN_WANG ||
+            dayMasterStrength.level == StrengthLevel.STRONG ||
+            dayMasterStrength.level == StrengthLevel.SLIGHTLY_STRONG
         ) {
             if (isKe(tgWx, dayMasterWx) || isKe(dzWx, dayMasterWx)) {
                 adjustment += 5f
@@ -358,8 +359,9 @@ object LiuNianScoringSystem {
         }
 
         // 日主过弱时，喜生扶
-        if (dayMasterStrength.strengthLevel == StrengthLevel.VERY_WEAK ||
-            dayMasterStrength.strengthLevel == StrengthLevel.WEAK
+        if (dayMasterStrength.level == StrengthLevel.SLIGHTLY_WEAK ||
+            dayMasterStrength.level == StrengthLevel.WEAK ||
+            dayMasterStrength.level == StrengthLevel.FOLLOW
         ) {
             if (isSheng(dayMasterWx, tgWx) || isSheng(dayMasterWx, dzWx)) {
                 adjustment += 5f
@@ -372,7 +374,7 @@ object LiuNianScoringSystem {
         }
 
         // 日主中和时
-        if (dayMasterStrength.strengthLevel == StrengthLevel.MEDIUM) {
+        if (dayMasterStrength.level == StrengthLevel.BALANCED) {
             logicDescriptions.add("  ○ 日主中和，无特殊修正")
         }
 

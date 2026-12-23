@@ -43,7 +43,7 @@ object LiuYueScoringSystem {
         val xiSet = data.xiyongShenSet
 
         val dayMasterWx = getTianGanWuxing(data.dayTiangan)
-        val dayMasterStrength = calculateDayMasterStrength(data)
+        val dayMasterStrength = WeightPercentDayMasterCalculator().calculate(data)
 
         val liuNianTgWx = getTianGanWuxing(liuNianTg)
         val liuNianDzWx = getDiZhiMainElement(liuNianDz)
@@ -177,8 +177,9 @@ object LiuYueScoringSystem {
         /* ================= 5. 日主强弱修正 ================= */
         logicDescriptions.add("【日主强弱修正】")
 
-        if (dayMasterStrength.strengthLevel == StrengthLevel.STRONG ||
-            dayMasterStrength.strengthLevel == StrengthLevel.VERY_STRONG
+        if (dayMasterStrength.level == StrengthLevel.ZHUAN_WANG ||
+            dayMasterStrength.level == StrengthLevel.STRONG ||
+            dayMasterStrength.level == StrengthLevel.SLIGHTLY_STRONG
         ) {
             // 身强：喜克泄耗
             if (isKe(liuYueTgWx, dayMasterWx) || isKe(liuYueDzWx, dayMasterWx)) {
@@ -191,8 +192,9 @@ object LiuYueScoringSystem {
             }
         }
 
-        if (dayMasterStrength.strengthLevel == StrengthLevel.WEAK ||
-            dayMasterStrength.strengthLevel == StrengthLevel.VERY_WEAK
+        if (dayMasterStrength.level == StrengthLevel.SLIGHTLY_WEAK ||
+            dayMasterStrength.level == StrengthLevel.WEAK ||
+            dayMasterStrength.level == StrengthLevel.FOLLOW
         ) {
             // 身弱：喜生扶
             if (isSheng(dayMasterWx, liuYueTgWx) || isSheng(dayMasterWx, liuYueDzWx)) {

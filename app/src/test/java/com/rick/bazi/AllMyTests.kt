@@ -1,5 +1,6 @@
 package com.rick.bazi
 import com.rick.bazi.util.BaziPaiPanUtilTest
+import com.rick.bazi.util.DayMasterStrengthCalculatorTest
 import com.rick.bazi.util.DiZhiUtilTest
 import com.rick.bazi.util.GeJuUtilTest
 import com.rick.bazi.util.TianGanUtilTest
@@ -12,6 +13,7 @@ import org.junit.runners.Suite.SuiteClasses
 @RunWith(Suite::class)
 @SuiteClasses(
     BaziPaiPanUtilTest::class,
+    DayMasterStrengthCalculatorTest::class,
     WuXingUtilTest::class,
     GeJuUtilTest::class,
     DiZhiUtilTest::class,

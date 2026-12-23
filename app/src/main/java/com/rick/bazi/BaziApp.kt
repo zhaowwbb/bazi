@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import com.rick.bazi.ui.BaziAppAnalysisScreen
 import com.rick.bazi.ui.BaziHealthScreen
 import com.rick.bazi.ui.BaziPrivacyPolicyScreen
+import com.rick.bazi.ui.BaziSettingsScreen
 import com.rick.bazi.ui.BaziStartScreen
 import com.rick.bazi.ui.BaziViewModel
 import com.rick.bazi.ui.*
@@ -32,6 +33,7 @@ enum class BaziScreen(@StringRes val title: Int) {
     Health(title = R.string.app_bazi_health),
     Summary(title = R.string.app_bazi_suanming),
     Marriage(title = R.string.app_bazi_result),
+    Settings(title = R.string.app_bazi_settings),
 
 }
 
@@ -145,6 +147,13 @@ fun BaziApp(
                 baziInfo = baziUIInfo,
                 baziModel = baziModel,
                 modifier = Modifier.fillMaxHeight()
+            )
+        }
+
+        composable(route = BaziScreen.Settings.name) {
+            BaziSettingsScreen(
+                onBack = { navController.popBackStack() },
+                modifier = Modifier.fillMaxSize()
             )
         }
     }

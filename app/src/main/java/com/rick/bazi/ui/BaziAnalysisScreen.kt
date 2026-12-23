@@ -27,8 +27,12 @@ import com.rick.bazi.util.BaziFormatter.convertDizhiToChar
 import com.rick.bazi.util.BaziFormatter.formatTianganDizhi
 import com.rick.bazi.util.BaziFormatter.shiShenToChinese
 import com.rick.bazi.util.BaziFormatter.formatShiShenWithTianGan
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
+import com.rick.bazi.model.DayMasterJudgeMethod
+import com.rick.bazi.model.DayMasterStrength
 import com.rick.bazi.model.StrengthLevel
+import com.rick.bazi.util.DayMasterJudgeSettings
 import com.rick.bazi.util.BaziFormatter.getTianGanWuxing
 
 // 配色常量
@@ -275,48 +279,78 @@ private fun PillarColumn(
 
 @Composable
 private fun DayMasterStrengthCard(data: BaziData) {
-//    val strength = calculateDayMasterStrength(data)
-    val strength = data.dayMasterStrength
+    val method = DayMasterJudgeSettings.get(LocalContext.current)
+    val methodLabel = if (method == DayMasterJudgeMethod.WEIGHT_PERCENT) {
+        "当前算法：五行占比"
+    } else {
+        "当前算法：帮身克泄耗"
+    }
 
-        AnalysisCard(
+    AnalysisCard(
         title = "日主旺衰",
         icon = { Icon(Icons.Default.Favorite, contentDescription = null, tint = BadColor) }
     ) {
-        val strengthText = when (strength.strengthLevel) {
-            StrengthLevel.VERY_STRONG -> "极强"
-            StrengthLevel.STRONG -> "偏强"
-            StrengthLevel.MEDIUM -> "中和"
-            StrengthLevel.WEAK -> "偏弱"
-            StrengthLevel.VERY_WEAK -> "极弱"
-        }
-
-        val strengthColor = when (strength.strengthLevel) {
-            StrengthLevel.VERY_STRONG, StrengthLevel.STRONG -> BadColor
-            StrengthLevel.MEDIUM -> GoodColor
-            StrengthLevel.VERY_WEAK, StrengthLevel.WEAK -> InfoColor
-        }
-
-        InfoItem("日主五行", WuXingExt.getWuXingText(strength.wuxing))
-        InfoItem("旺衰程度", strengthText, strengthColor)
-        InfoItem(
-            "得月令", if (strength.isSeasonStrong) "是 ✓" else "否 ✗",
-            if (strength.isSeasonStrong) GoodColor else BadColor
+        Text(
+            text = methodLabel,
+            fontSize = 14.sp,
+            color = TextSecondary
         )
-        InfoItem("地支根数", "${strength.rootCount}个")
-        InfoItem("生助权重", String.format("%.2f", strength.supportWeight))
-        InfoItem("旺衰评分", "${data.dayMasterStrength.score}/20")
-
-        // 进度条显示强度
         Spacer(Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { strength.score.toFloat() / 20f },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp),
-            color = strengthColor,
-            trackColor = Color.LightGray.copy(alpha = 0.3f)
-        )
+
+        DayMasterStrengthContent(data.dayMasterStrength)
     }
+}
+
+@Composable
+private fun DayMasterStrengthContent(strength: DayMasterStrength) {
+    val strengthText = when (strength.level) {
+        StrengthLevel.ZHUAN_WANG -> "专旺"
+        StrengthLevel.STRONG -> "身强"
+        StrengthLevel.SLIGHTLY_STRONG -> "偏强"
+        StrengthLevel.BALANCED -> "中和"
+        StrengthLevel.SLIGHTLY_WEAK -> "偏弱"
+        StrengthLevel.WEAK -> "身弱"
+        StrengthLevel.FOLLOW -> "从格"
+    }
+    val strengthColor = when (strength.level) {
+        StrengthLevel.ZHUAN_WANG, StrengthLevel.STRONG -> BadColor
+        StrengthLevel.SLIGHTLY_STRONG, StrengthLevel.BALANCED -> GoodColor
+        else -> InfoColor
+    }
+    val blankScores = strength.deLingScore == 0f &&
+        strength.deDiScore == 0f &&
+        strength.deShiScore == 0f &&
+        strength.helpScore == 0f &&
+        strength.drainScore == 0f &&
+        strength.ratio == 0f
+
+    InfoItem("日主五行", WuXingExt.getWuXingText(strength.wuxing))
+    InfoItem("旺衰程度", strengthText, strengthColor)
+    InfoItem(
+        "得月令", if (strength.deLing) "是 ✓" else "否 ✗",
+        if (strength.deLing) GoodColor else BadColor
+    )
+    InfoItem("地支根数", "${strength.rootCount}个")
+    InfoItem("得令", if (blankScores) "—" else String.format("%.1f/40", strength.deLingScore))
+    InfoItem("得地", if (blankScores) "—" else String.format("%.1f/35", strength.deDiScore))
+    InfoItem("得势", if (blankScores) "—" else String.format("%.1f/25", strength.deShiScore))
+    InfoItem("帮身评分", if (blankScores) "—" else String.format("%.1f/100", strength.helpScore))
+    InfoItem("克泄耗", if (blankScores) "—" else String.format("%.1f", strength.drainScore))
+    InfoItem("帮身占比", if (blankScores) "—" else String.format("%.1f%%", strength.ratio * 100f))
+    StrengthProgress(if (blankScores) 0f else strength.ratio.coerceIn(0f, 1f), strengthColor)
+}
+
+@Composable
+private fun StrengthProgress(progress: Float, color: Color) {
+    Spacer(Modifier.height(8.dp))
+    LinearProgressIndicator(
+        progress = { progress },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(8.dp),
+        color = color,
+        trackColor = Color.LightGray.copy(alpha = 0.3f)
+    )
 }
 
 @Composable
