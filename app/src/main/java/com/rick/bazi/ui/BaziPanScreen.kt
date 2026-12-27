@@ -494,6 +494,30 @@ fun BaZiPanScreen(
                         }
                     )
                 }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    AnalysisButton(
+                        label = "财运分析",
+                        icon = Icons.Default.Paid,
+                        gradientColors = listOf(Color(0xFFD4A017), Color(0xFFB8860B)),
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            navController.navigate(com.rick.bazi.BaziScreen.Wealth.name)
+                        }
+                    )
+                    AnalysisButton(
+                        label = "凶祸分析",
+                        icon = Icons.Default.Warning,
+                        gradientColors = listOf(Color(0xFF6D2E2E), Color(0xFF922B21)),
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            navController.navigate(com.rick.bazi.BaziScreen.Hazard.name)
+                        }
+                    )
+                }
             }
 
             // 底部留白

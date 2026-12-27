@@ -1067,4 +1067,6 @@
     <string name="app_bazi_gj_zhengcai_desc3">正财不宜太多，如超过三位以上者，其财则不易守住，所谓财星过多者，乃富家穷人也。</string>
 
     <string name="app_bazi_health">健康分析</string>
+    <string name="app_bazi_wealth">财运分析</string>
+    <string name="app_bazi_hazard">凶祸分析</string>
 </resources>

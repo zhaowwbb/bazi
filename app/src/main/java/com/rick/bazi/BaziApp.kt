@@ -33,6 +33,8 @@ enum class BaziScreen(@StringRes val title: Int) {
     Health(title = R.string.app_bazi_health),
     Summary(title = R.string.app_bazi_suanming),
     Marriage(title = R.string.app_bazi_result),
+    Wealth(title = R.string.app_bazi_wealth),
+    Hazard(title = R.string.app_bazi_hazard),
     Settings(title = R.string.app_bazi_settings),
 
 }
@@ -146,6 +148,34 @@ fun BaziApp(
                 },
                 baziInfo = baziUIInfo,
                 baziModel = baziModel,
+                modifier = Modifier.fillMaxHeight()
+            )
+        }
+
+        composable(route = BaziScreen.Wealth.name) {
+            BaziWealthScreen(
+                onCancelButtonClicked = {
+                    navigateToPaipan(navController)
+                },
+                onSendButtonClicked = { subject: String, summary: String -> {}
+
+                },
+                baziModel = baziModel,
+                baziInfo = baziUIInfo,
+                modifier = Modifier.fillMaxHeight()
+            )
+        }
+
+        composable(route = BaziScreen.Hazard.name) {
+            BaziHazardScreen(
+                onCancelButtonClicked = {
+                    navigateToPaipan(navController)
+                },
+                onSendButtonClicked = { subject: String, summary: String -> {}
+
+                },
+                baziModel = baziModel,
+                baziInfo = baziUIInfo,
                 modifier = Modifier.fillMaxHeight()
             )
         }
