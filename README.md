@@ -1,59 +1,33 @@
 # bazi
-People's birth date and time can be converted to eight Chinese word which called "Bazi", it is used by fortune teller to predict people life, this Android app can calculate "Bazi" and do some basic prediction<br>
-此应用可以根据出生时间计算个人八字信息，并进行一些简单的人生预测，当前只支持部分命里是否带有桃花的预测，如有雷同，纯属巧合，要相信科学。<br>
 
+第一次开始安卓开发是2015年，完全是个人兴趣，不是工作需要，那时候还是用Java，十年之后，一时兴起，想把最近学到的八字知识做个手机应用玩玩，可一动手，才发现安卓开发早已沧海桑田，要使用新语言Kotlin，发布流程也完全不一样了，从零开始，重新上路，花了1个月的时间，搞出来这个八字应用，一路上遇到的技术问题不少，不过好在是坚持走过来了，不知道这次的开发激情能持续多长时间，一切看缘分。
 
+在八字计算方面，我做了很多测试，用这个应用的排盘结果和其他几款在线排盘软件进行比较，经过多轮的Bugfix，准确率还行。可以用这个作为工具来计算八字，时辰的时间如果不确定，就扩大范围，2个小时一个时辰，一天推算12个八字来验证那个最符合自己，最终精准定位个人八字。
 
-命理：什么样的八字带桃花，八字看哪些人桃花旺盛<br>
-测试案例：<br>
-=================================<br>
-遍野桃花<br>
-2011-09-12 00:00:00<br>
-/八字有两朵桃花<br>
-1983-06-29 18:00:00<br>
-1978-08-09 00:00:00<br>
-//裸形桃花<br>
-1988-03-10 12:00:00<br>
-//八字有一朵桃花<br>
-1988-05-10 12:00:00<br>
-//八字无桃花<br>
-1988-07-10 12:00:00<br>
-桃花劫<br>
-1975年05月08日 16:36<br>
-桃花杀<br>
-2026年05月13日 06:36<br>
-正官桃花<br>
-2026年03月11日 06:36<br>
-墙外桃花<br>
-2026年03月13日 06:36<br>
-墙内桃花<br>
-2026年03月13日 09:36<br>
-桃花刃<br>
-2026年04月16日 18:36<br>
-裸形桃花<br>
-2024年06月29日 18:36<br>
-滚浪桃花<br>
-2016年04月24日 6:36<br>
+桃花预测算法来源网上搜集，总结了多方资料，应该有一定的准确率，但不够精确，里面没有日主强弱判断或喜用神选择，也没有考虑刑冲克害，想要更精确的结果，还是要找专业人士，术术门派众多，八字子平，盲派，紫微斗数，铁板神数，面相，手相，占星，占卜，风水，六爻等等，总有一款合适你。
 
-日主桃花<br>
-2025年10月9日 11:36<br>
-=================================<br>
-修改记录
-2025年2月23日
-（1）修复时干计算错误，在子时会得到错误结果
-（2）增加日主桃花检测
+早期开发是纯古法手工编程，敲下大量糟乱重复的代码，能运行，但是looks urgly，到了2025年后期开始用AI辅助编程，比如用腾讯元宝生成一些功能和界面模块，代码看着整洁，可一旦拷贝到项目里，每次都要花很长时间解决编译问题和依赖库的匹配问题，现在升级到使用AI agent，可以在很短时间生成新界面和更新算法，更快的迭代，但是要花时间验收AI的结果，经常看到各种AI在一本正经的胡说八道，比如计算五行力量，100分满分，两个干支帮扶大约20分左右，可AI给的算法得出了40多分，问了Cursor，Gemini，ChatGpt，元宝都说算法好，直到我给出反例，AI才承认算法偏离很多，嘴硬的不只有鸭子。
 
+在验证八字案例中，有很多能符合推算轨迹，但也有很多推算结果不准，比如双胞胎，两个人按八字的推算结果应该是一样的，但现实生活两个人很难完全一致的生活轨迹，这个应用还是以娱乐为主，如果算的结果好，就是准，要是结果不好，就是不准，要相信科学。
 
-=================================<br>
-手机截屏<br>
-![alt text](https://github.com/zhaowwbb/bazi/blob/SNAKE-1.0.0/screenshot/Screenshot_main.png?raw=true "Main screen")
-![alt text](https://github.com/zhaowwbb/bazi/blob/SNAKE-1.0.0/screenshot/Screenshot_paipan.png?raw=true "Paipan screen")
-![alt text](https://github.com/zhaowwbb/bazi/blob/SNAKE-1.0.0/screenshot/Screenshot_summary.png?raw=true "Summary screen")
-<br>
-修改记录<br>
-1.初始版本，实现根据出生时间计算个人八字信息<br>
-2.修复年天干字体白色导致北京白色不能正常显示，增加流年桃花运预测<br>
+## 修改历史
 
-参考文献<br>
-https://www.163.com/dy/article/FAVJASFE0548B7V5.html
- 
+修改记录见 [change_history.md](change_history.md)。
+
+## 手机截屏
+
+![主界面](screenshot/Screenshot_main_page.png)
+
+![排盘](screenshot/Screenshot_paipan.png)
+
+![命盘分析](screenshot/Screenshot_analysis.png)
+
+![健康分析](screenshot/Screenshot_health.png)
+
+![运势分析](screenshot/Screenshot_trend.png)
+
+![姻缘分析](screenshot/Screenshot_marriage.png)
+
+![财运分析](screenshot/Screenshot_wealth.png)
+
+![凶祸分析](screenshot/Screenshot_hazard.png)

@@ -400,16 +400,12 @@ fun BaZiPanScreen(
                             ) {
                                 data.pillars.forEach { pillar ->
                                     val hiddenGan = pillar.hiddenGans.getOrNull(rowIdx)
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        modifier = Modifier.width(70.dp)
+                                    Row(
+                                        modifier = Modifier.width(70.dp),
+                                        horizontalArrangement = Arrangement.Center,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         if (hiddenGan != null) {
-                                            Text(
-                                                text = hiddenGan.shiShen,
-                                                fontSize = 9.sp,
-                                                color = TextDark.copy(alpha = 0.5f)
-                                            )
                                             Text(
                                                 text = hiddenGan.gan,
                                                 fontSize = 14.sp,
@@ -422,6 +418,12 @@ fun BaZiPanScreen(
                                                     "壬", "癸" -> AccentBlue
                                                     else -> TextDark
                                                 }
+                                            )
+                                            Text(
+                                                text = "(${hiddenGan.shiShen})",
+                                                fontSize = 10.sp,
+                                                color = TextDark.copy(alpha = 0.55f),
+                                                maxLines = 1
                                             )
                                         }
                                     }
