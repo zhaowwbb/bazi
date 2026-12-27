@@ -10,13 +10,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -99,13 +97,6 @@ fun BaziPrivacyPolicyScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 安全承诺卡片
-            PrivacyFeatureCard(
-                icon = Icons.Default.Security,
-                title = "数据安全保障",
-                description = "您的个人信息将采用行业标准加密技术进行传输和存储"
-            )
-
             // 声明内容卡片
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -137,9 +128,6 @@ fun BaziPrivacyPolicyScreen(
                     )
                 }
             }
-
-            // 承诺要点列表
-            CommitmentSection()
 
             // 底部提示
             Card(
@@ -234,131 +222,6 @@ fun BaziPrivacyPolicyScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PrivacyFeatureCard(
-    icon: ImageVector,
-    title: String,
-    description: String
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(2.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = LightBlue,
-                modifier = Modifier.size(48.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = PrimaryBlue,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Text(
-                    text = title,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = description,
-                    fontSize = 13.sp,
-                    color = TextSecondary,
-                    lineHeight = 18.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CommitmentSection() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(2.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite)
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = "我们的承诺",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = PrimaryBlue
-            )
-
-            HorizontalDivider(color = LightBlue, thickness = 1.dp)
-
-            CommitmentItem(
-                number = "01",
-                text = "收集信息仅用于八字排盘和运势分析"
-            )
-            CommitmentItem(
-                number = "02",
-                text = "不会将您的个人信息分享给第三方"
-            )
-            CommitmentItem(
-                number = "03",
-                text = "您可以随时申请删除您的账户和数据"
-            )
-            CommitmentItem(
-                number = "04",
-                text = "采用加密传输，保障数据传输安全"
-            )
-        }
-    }
-}
-
-@Composable
-private fun CommitmentItem(
-    number: String,
-    text: String
-) {
-    Row(
-        verticalAlignment = Alignment.Top,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = PrimaryBlue.copy(alpha = 0.1f),
-            modifier = Modifier.size(32.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = number,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PrimaryBlue
-                )
-            }
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = text,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-            color = TextPrimary,
-            modifier = Modifier.weight(1f)
-        )
     }
 }
 
