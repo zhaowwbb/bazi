@@ -1,6 +1,7 @@
 package com.rick.bazi.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -280,7 +281,8 @@ fun BaZiPanScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .clickable { navController.navigate(BaziScreen.XiPan.name) },
                 shape = RoundedCornerShape(20.dp),
                 elevation = CardDefaults.cardElevation(8.dp),
                 colors = CardDefaults.cardColors(
@@ -391,46 +393,15 @@ fun BaZiPanScreen(
                         }
                     }
 
-                    // 地支藏干
-                    data.pillars.maxOf { it.hiddenGans.size }.let { maxHidden ->
-                        (0 until maxHidden).forEach { rowIdx ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly
-                            ) {
-                                data.pillars.forEach { pillar ->
-                                    val hiddenGan = pillar.hiddenGans.getOrNull(rowIdx)
-                                    Row(
-                                        modifier = Modifier.width(70.dp),
-                                        horizontalArrangement = Arrangement.Center,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        if (hiddenGan != null) {
-                                            Text(
-                                                text = hiddenGan.gan,
-                                                fontSize = 14.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                color = when (hiddenGan.gan) {
-                                                    "甲", "乙" -> AccentGreen
-                                                    "丙", "丁" -> AccentRed
-                                                    "戊", "己" -> Color(0xFF8B4513)
-                                                    "庚", "辛" -> Color(0xFF708090)
-                                                    "壬", "癸" -> AccentBlue
-                                                    else -> TextDark
-                                                }
-                                            )
-                                            Text(
-                                                text = "(${hiddenGan.shiShen})",
-                                                fontSize = 10.sp,
-                                                color = TextDark.copy(alpha = 0.55f),
-                                                maxLines = 1
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    Text(
+                        text = "专业细盘",
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .background(AccentPurple.copy(alpha = 0.12f), RoundedCornerShape(999.dp))
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                        fontSize = 12.sp,
+                        color = Color(0xFF5B4B8A)
+                    )
                 }
             }
 

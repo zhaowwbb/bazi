@@ -27,12 +27,9 @@ import com.rick.bazi.util.BaziFormatter.convertDizhiToChar
 import com.rick.bazi.util.BaziFormatter.formatTianganDizhi
 import com.rick.bazi.util.BaziFormatter.shiShenToChinese
 import com.rick.bazi.util.BaziFormatter.formatShiShenWithTianGan
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
-import com.rick.bazi.model.DayMasterJudgeMethod
 import com.rick.bazi.model.DayMasterStrength
 import com.rick.bazi.model.StrengthLevel
-import com.rick.bazi.util.DayMasterJudgeSettings
 import com.rick.bazi.util.BaziFormatter.getTianGanWuxing
 
 // 配色常量
@@ -279,25 +276,20 @@ private fun PillarColumn(
 
 @Composable
 private fun DayMasterStrengthCard(data: BaziData) {
-    val method = DayMasterJudgeSettings.get(LocalContext.current)
-    val methodLabel = if (method == DayMasterJudgeMethod.WEIGHT_PERCENT) {
-        "当前算法：五行占比"
-    } else {
-        "当前算法：帮身克泄耗"
-    }
+    val strength = SupportRatioDayMasterCalculator().calculate(data)
 
     AnalysisCard(
         title = "日主旺衰",
         icon = { Icon(Icons.Default.Favorite, contentDescription = null, tint = BadColor) }
     ) {
         Text(
-            text = methodLabel,
+            text = "当前算法：帮身克泄耗",
             fontSize = 14.sp,
             color = TextSecondary
         )
         Spacer(Modifier.height(8.dp))
 
-        DayMasterStrengthContent(data.dayMasterStrength)
+        DayMasterStrengthContent(strength)
     }
 }
 

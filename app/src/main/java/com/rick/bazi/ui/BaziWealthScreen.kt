@@ -53,7 +53,6 @@ import com.rick.bazi.util.BaziFormatter
 import com.rick.bazi.util.DiZhiUtil
 import com.rick.bazi.util.ShiShenUtil
 import com.rick.bazi.util.TianGanUtil
-import com.rick.bazi.util.HazardAnalyzer
 import com.rick.bazi.util.WealthFortuneAnalyzer
 import com.rick.bazi.util.WealthReport
 import com.rick.bazi.util.WuXingExt
@@ -113,7 +112,6 @@ fun BaziWealthScreen(
             WealthStarCard(report)
             SourceCard(report)
             VerdictCard(report, levelColor)
-            HazardTimelineCard(remember(data) { HazardAnalyzer.fromChart(data) })
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

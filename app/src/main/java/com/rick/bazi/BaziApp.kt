@@ -29,6 +29,7 @@ enum class BaziScreen(@StringRes val title: Int) {
     PrivacyPolicy(title = R.string.app_bazi_privacy_policy),
     Start(title = R.string.app_bazi_title),
     Pan(title = R.string.app_bazi_paipan),
+    XiPan(title = R.string.app_bazi_xipan),
     Analysis(title = R.string.app_bazi_analysis),
     Health(title = R.string.app_bazi_health),
     Summary(title = R.string.app_bazi_suanming),
@@ -92,6 +93,16 @@ fun BaziApp(
 
                 },
                 baziModel = baziModel,
+                baziInfo = baziUIInfo,
+                modifier = Modifier.fillMaxHeight()
+            )
+        }
+
+        composable(route = BaziScreen.XiPan.name) {
+            BaziXiPanScreen(
+                onCancelButtonClicked = {
+                    navigateToPaipan(navController)
+                },
                 baziInfo = baziUIInfo,
                 modifier = Modifier.fillMaxHeight()
             )

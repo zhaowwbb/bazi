@@ -8,13 +8,11 @@ object DayMasterJudgeSettings {
     private const val KEY = "day_master_judge_method"
 
     fun get(context: Context): DayMasterJudgeMethod {
-        val name = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-            .getString(KEY, DayMasterJudgeMethod.WEIGHT_PERCENT.name)
-        return try {
-            DayMasterJudgeMethod.valueOf(name ?: DayMasterJudgeMethod.WEIGHT_PERCENT.name)
-        } catch (e: IllegalArgumentException) {
-            DayMasterJudgeMethod.WEIGHT_PERCENT
+        val prefs = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        if (prefs.getString(KEY, null) != DayMasterJudgeMethod.SUPPORT_RATIO.name) {
+            set(context, DayMasterJudgeMethod.SUPPORT_RATIO)
         }
+        return DayMasterJudgeMethod.SUPPORT_RATIO
     }
 
     fun set(context: Context, method: DayMasterJudgeMethod) {

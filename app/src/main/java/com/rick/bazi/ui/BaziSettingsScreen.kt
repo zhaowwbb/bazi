@@ -20,10 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,7 +38,6 @@ fun BaziSettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var method by remember { mutableStateOf(DayMasterJudgeSettings.get(context)) }
 
     Scaffold(
         modifier = modifier,
@@ -81,20 +76,10 @@ fun BaziSettingsScreen(
             ) {
                 Column {
                     JudgeOption(
-                        label = "五行占比",
-                        description = "按日主五行占总权重的比例定级",
-                        selected = method == DayMasterJudgeMethod.WEIGHT_PERCENT,
-                        onSelect = {
-                            method = DayMasterJudgeMethod.WEIGHT_PERCENT
-                            DayMasterJudgeSettings.set(context, DayMasterJudgeMethod.WEIGHT_PERCENT)
-                        }
-                    )
-                    JudgeOption(
                         label = "帮身克泄耗",
                         description = "按帮身与克泄耗的比例定级",
-                        selected = method == DayMasterJudgeMethod.SUPPORT_RATIO,
+                        selected = true,
                         onSelect = {
-                            method = DayMasterJudgeMethod.SUPPORT_RATIO
                             DayMasterJudgeSettings.set(context, DayMasterJudgeMethod.SUPPORT_RATIO)
                         }
                     )
