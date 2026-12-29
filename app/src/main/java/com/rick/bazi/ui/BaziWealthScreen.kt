@@ -53,7 +53,12 @@ import com.rick.bazi.util.BaziFormatter
 import com.rick.bazi.util.DiZhiUtil
 import com.rick.bazi.util.ShiShenUtil
 import com.rick.bazi.util.TianGanUtil
+import com.rick.bazi.util.DaYunWealth
+import com.rick.bazi.util.DaYunWealthAnalyzer
+import com.rick.bazi.util.DaYunWealthReport
+import com.rick.bazi.util.FortuneLevel
 import com.rick.bazi.util.WealthFortuneAnalyzer
+import com.rick.bazi.util.gzText
 import com.rick.bazi.util.WealthReport
 import com.rick.bazi.util.WuXingExt
 import java.util.Locale
@@ -112,6 +117,12 @@ fun BaziWealthScreen(
             WealthStarCard(report)
             SourceCard(report)
             VerdictCard(report, levelColor)
+            DaYunWealthSection(
+                remember(data) {
+                    val analyzer = DaYunWealthAnalyzer()
+                    analyzer.analyzeDaYun(data, analyzer.eightDaYun(data))
+                }
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -258,6 +269,84 @@ private fun VerdictCard(report: WealthReport, levelColor: Color) {
         Text(report.summary, fontSize = 14.sp, color = TextPrimary, lineHeight = 20.sp)
     }
 }
+
+@Composable
+private fun DaYunWealthSection(report: DaYunWealthReport) {
+    WealthCard("大运流年财运", Icons.Default.TrendingUp, GradientEnd) {
+        Text(
+            "原局担财系数 ${score(report.baseCapacity)} · ${report.baseLevelLabel}",
+            fontSize = 13.sp,
+            color = TextSecondary
+        )
+        Spacer(Modifier.height(8.dp))
+        report.daYunList.forEach { dy ->
+            DaYunWealthCard(dy)
+            Spacer(Modifier.height(8.dp))
+        }
+        if (report.bestYears.isNotEmpty()) {
+            InfoRow("最佳发财年", report.bestYears.joinToString("、"))
+        }
+        if (report.worstYears.isNotEmpty()) {
+            InfoRow("需防破财年", report.worstYears.joinToString("、"), DangerColor)
+        }
+    }
+}
+
+@Composable
+private fun DaYunWealthCard(dy: DaYunWealth) {
+    val color = fortuneColor(dy.result.level)
+    Column {
+        Text(
+            "${dy.info.startYear}-${dy.info.startYear + (dy.info.endAge - dy.info.startAge)} ${gzText(dy.info.ganZhi)} ${dy.info.startAge}岁 ${dy.result.level.label}",
+            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp,
+            color = color
+        )
+        Text(
+            "${dy.result.amountHint}。${dy.result.advice}",
+            fontSize = 13.sp,
+            color = TextPrimary,
+            lineHeight = 18.sp
+        )
+        Text(
+            "财运基分 ${score(dy.result.score)}",
+            fontSize = 12.sp,
+            color = TextSecondary
+        )
+        dy.result.reasons.forEach { reason ->
+            Text("· $reason", fontSize = 12.sp, color = TextSecondary)
+        }
+        Spacer(Modifier.height(4.dp))
+        dy.liuNianList.filter { it.result.level != dy.result.level }.forEach { year ->
+            val yearColor = fortuneColor(year.result.level)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("${year.year} ${year.age}岁 ${gzText(year.ganZhi)}", fontSize = 12.sp, color = TextPrimary)
+                Text(year.result.level.label, fontSize = 12.sp, color = yearColor, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+private fun fortuneColor(level: FortuneLevel): Color {
+    return when (level) {
+        FortuneLevel.GREAT_GAIN, FortuneLevel.GAIN -> GoodColor
+        FortuneLevel.SLIGHT_GAIN -> GoldColor
+        FortuneLevel.FLAT -> InfoColor
+        FortuneLevel.SLIGHT_LOSS -> WarningColor
+        FortuneLevel.LOSS, FortuneLevel.GREAT_LOSS -> DangerColor
+    }
+}
+
+private val FortuneLevel.label: String
+    get() = when (this) {
+        FortuneLevel.GREAT_GAIN -> "大发财"
+        FortuneLevel.GAIN -> "发财"
+        FortuneLevel.SLIGHT_GAIN -> "小进财"
+        FortuneLevel.FLAT -> "平常"
+        FortuneLevel.SLIGHT_LOSS -> "小破财"
+        FortuneLevel.LOSS -> "破财"
+        FortuneLevel.GREAT_LOSS -> "大破财"
+    }
 
 @Composable
 private fun WealthCard(

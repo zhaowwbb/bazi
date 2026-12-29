@@ -47,40 +47,9 @@ class WealthFortuneAnalyzer(
 
     fun analyze(data: BaziData): WealthReport {
         val dayTg = data.dayTiangan
-        val branches = listOf(data.yearDizhi, data.monthDizhi, data.dayDizhi, data.hourDizhi)
-        val monthMain = shiShenUtil.getShiShen(diZhiUtil.getCanggan(branches[1])[0], dayTg)
-        val monthMainHelps = isHelp(monthMain)
-        val lingBoost = monthLingBoost(monthMain)
-        val parts = Parts()
-        if (isBiJie(monthMain)) parts.bijie += deLingScore(monthMain)
-
-        val hits = mutableListOf<String>()
-        branches.forEachIndexed { index, dz ->
-            diZhiUtil.getCanggan(dz).forEachIndexed { qi, tg ->
-                if (index == 1 && qi == 0 && monthMainHelps) return@forEachIndexed
-                var raw = config.diZhiBase * cangganRatio(dz, qi)
-                if (index == 1) raw *= lingBoost
-                val god = shiShenUtil.getShiShen(tg, dayTg)
-                parts.add(god, raw, fromBranch = true)
-                if (isCai(god)) {
-                    hits += "${BRANCH_LABEL[index]}${convertDizhiToChar(dz)}${layerName(qi)} ${num(raw)}"
-                }
-            }
-        }
-
-        listOf(0 to data.yearTiangan, 1 to data.monthTiangan, 3 to data.hourTiangan).forEach { (pillar, tg) ->
-            val god = shiShenUtil.getShiShen(tg, dayTg)
-            val score = calculator.stemScore(data, tg, pillar)
-            parts.add(god, score, fromBranch = false)
-            if (god == ShiShen.SHISHEN_ZHENG_CAI) {
-                parts.zhengStem = true
-                if (stemHasRoot(branches, tg, pillar)) parts.zhengRooted = true
-            }
-            if (god == ShiShen.SHISHEN_PIAN_CAI) {
-                parts.pianStem = true
-                if (stemHasRoot(branches, tg, pillar)) parts.pianRooted = true
-            }
-        }
+        val built = buildBaseParts(data)
+        val parts = built.parts
+        val hits = built.hits
 
         val strength = data.dayMasterStrength
         val capacity = capacityOf(strength.level)
@@ -134,7 +103,7 @@ class WealthFortuneAnalyzer(
     }
 
     private fun summary(
-        parts: Parts,
+        parts: WealthParts,
         usable: Float,
         pressure: Float,
         level: StrengthLevel,
@@ -176,6 +145,55 @@ class WealthFortuneAnalyzer(
         return body
     }
 
+    internal fun buildBaseParts(data: BaziData): BuiltParts {
+        val dayTg = data.dayTiangan
+        val branches = listOf(data.yearDizhi, data.monthDizhi, data.dayDizhi, data.hourDizhi)
+        val monthMain = shiShenUtil.getShiShen(diZhiUtil.getCanggan(branches[1])[0], dayTg)
+        val monthMainHelps = isHelp(monthMain)
+        val lingBoost = monthLingBoost(monthMain)
+        val parts = WealthParts()
+        if (isBiJie(monthMain)) parts.bijie += deLingScore(monthMain)
+
+        val hits = mutableListOf<String>()
+        branches.forEachIndexed { index, dz ->
+            diZhiUtil.getCanggan(dz).forEachIndexed { qi, tg ->
+                if (index == 1 && qi == 0 && monthMainHelps) return@forEachIndexed
+                var raw = config.diZhiBase * cangganRatio(dz, qi)
+                if (index == 1) raw *= lingBoost
+                val god = shiShenUtil.getShiShen(tg, dayTg)
+                parts.add(god, raw, fromBranch = true)
+                if (isCai(god)) {
+                    hits += "${BRANCH_LABEL[index]}${convertDizhiToChar(dz)}${layerName(qi)} ${num(raw)}"
+                }
+            }
+        }
+
+        listOf(0 to data.yearTiangan, 1 to data.monthTiangan, 3 to data.hourTiangan).forEach { (pillar, tg) ->
+            val god = shiShenUtil.getShiShen(tg, dayTg)
+            val score = calculator.stemScore(data, tg, pillar)
+            parts.add(god, score, fromBranch = false)
+            if (god == ShiShen.SHISHEN_ZHENG_CAI) {
+                parts.zhengStem = true
+                if (stemHasRoot(branches, tg, pillar)) parts.zhengRooted = true
+            }
+            if (god == ShiShen.SHISHEN_PIAN_CAI) {
+                parts.pianStem = true
+                if (stemHasRoot(branches, tg, pillar)) parts.pianRooted = true
+            }
+        }
+        return BuiltParts(parts, hits)
+    }
+
+    internal fun applyGanZhi(parts: WealthParts, gan: TianGan, zhi: DiZhi, data: BaziData) {
+        val dayTg = data.dayTiangan
+        val stemGod = shiShenUtil.getShiShen(gan, dayTg)
+        parts.add(stemGod, calculator.stemScore(data, gan, 1), fromBranch = false)
+        diZhiUtil.getCanggan(zhi).forEachIndexed { qi, tg ->
+            val raw = config.diZhiBase * cangganRatio(zhi, qi)
+            parts.add(shiShenUtil.getShiShen(tg, dayTg), raw, fromBranch = true)
+        }
+    }
+
     private fun capacityNote(level: StrengthLevel, capacity: Float): String {
         val factor = num(capacity)
         return when (level) {
@@ -198,7 +216,7 @@ class WealthFortuneAnalyzer(
         }
     }
 
-    private fun capacityOf(level: StrengthLevel): Float {
+    internal fun capacityOf(level: StrengthLevel): Float {
         return when (level) {
             StrengthLevel.STRONG -> 1.0f
             StrengthLevel.SLIGHTLY_STRONG -> 0.8f
@@ -210,7 +228,7 @@ class WealthFortuneAnalyzer(
         }
     }
 
-    private fun robFactorOf(level: StrengthLevel): Float {
+    internal fun robFactorOf(level: StrengthLevel): Float {
         return when (level) {
             StrengthLevel.STRONG -> 0.2f
             StrengthLevel.SLIGHTLY_STRONG -> 0.35f
@@ -221,7 +239,7 @@ class WealthFortuneAnalyzer(
         }
     }
 
-    private fun isWeak(level: StrengthLevel): Boolean {
+    internal fun isWeak(level: StrengthLevel): Boolean {
         return level == StrengthLevel.SLIGHTLY_WEAK ||
             level == StrengthLevel.WEAK ||
             level == StrengthLevel.FOLLOW
@@ -269,21 +287,21 @@ class WealthFortuneAnalyzer(
 
     private fun isTreasury(dz: DiZhi): Boolean = dz in TREASURY
 
-    private fun isBiJie(shiShen: ShiShen): Boolean {
+    internal fun isBiJie(shiShen: ShiShen): Boolean {
         return shiShen == ShiShen.SHISHEN_BI_JIAN || shiShen == ShiShen.SHISHEN_JIE_CAI
     }
 
-    private fun isYin(shiShen: ShiShen): Boolean {
+    internal fun isYin(shiShen: ShiShen): Boolean {
         return shiShen == ShiShen.SHISHEN_ZHENG_YIN || shiShen == ShiShen.SHISHEN_PIAN_YIN
     }
 
     private fun isHelp(shiShen: ShiShen): Boolean = isBiJie(shiShen) || isYin(shiShen)
 
-    private fun isCai(shiShen: ShiShen): Boolean {
+    internal fun isCai(shiShen: ShiShen): Boolean {
         return shiShen == ShiShen.SHISHEN_ZHENG_CAI || shiShen == ShiShen.SHISHEN_PIAN_CAI
     }
 
-    private class Parts {
+    internal class WealthParts {
         var deDiHelp = 0f
         var deDiDrain = 0f
         var cai = 0f
@@ -326,7 +344,26 @@ class WealthFortuneAnalyzer(
                 }
             }
         }
+
+        fun copy(): WealthParts {
+            val next = WealthParts()
+            next.deDiHelp = deDiHelp
+            next.deDiDrain = deDiDrain
+            next.cai = cai
+            next.zhengCai = zhengCai
+            next.pianCai = pianCai
+            next.source = source
+            next.bijie = bijie
+            next.guan = guan
+            next.zhengStem = zhengStem
+            next.pianStem = pianStem
+            next.zhengRooted = zhengRooted
+            next.pianRooted = pianRooted
+            return next
+        }
     }
+
+    internal data class BuiltParts(val parts: WealthParts, val hits: List<String>)
 
     companion object {
         private val TREASURY = setOf(
