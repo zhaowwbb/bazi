@@ -12,8 +12,8 @@ android {
         applicationId = "com.rick.bazi"
         minSdk = 25
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.0"
+        versionCode = 17
+        versionName = "2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
