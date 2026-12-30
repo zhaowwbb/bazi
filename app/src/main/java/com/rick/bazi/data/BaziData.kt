@@ -4,6 +4,8 @@ import com.rick.bazi.model.DayMasterStrength
 import com.rick.bazi.model.PatternType
 import com.rick.bazi.model.StrengthLevel
 import com.rick.bazi.model.YongXiJiResult
+import com.rick.bazi.yongshen.WuXingPower
+import com.rick.bazi.yongshen.YongShenResult
 //import com.rick.bazi.util.getWuXingName
 
 //import com.rick.bazi.util.StrengthLevel
@@ -121,4 +123,6 @@ data class BaziData(
     var xiyongShenSet : Set<ShiShen> = setOf(),
     var jiShenSet : Set<ShiShen> = setOf(),
     var yongShenPickMode: String = "",
+    var wuXingPower: WuXingPower? = null,
+    var yongShenResult: YongShenResult? = null,
 )

@@ -101,7 +101,7 @@ class DaYunWealthAnalyzerTest {
             }
         }
         val gain = setOf(FortuneLevel.GREAT_GAIN, FortuneLevel.GAIN)
-        val loss = setOf(FortuneLevel.LOSS, FortuneLevel.GREAT_LOSS)
+        val loss = setOf(FortuneLevel.SLIGHT_LOSS, FortuneLevel.LOSS, FortuneLevel.GREAT_LOSS)
         assertTrue(report.bestYears.all { year ->
             report.daYunList.flatMap { it.liuNianList }.any { it.year == year && it.result.level in gain }
         })

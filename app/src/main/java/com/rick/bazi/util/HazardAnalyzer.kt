@@ -102,7 +102,10 @@ data class HazardDaYunNode(
     val tenGod: String,
     val level: CalamityLevel,
     val hit: HazardHit?,
-    val years: List<HazardLiuNianNode>
+    val years: List<HazardLiuNianNode>,
+    val startYear: Int = 0,
+    val startAge: Int = 0,
+    val endAge: Int = 0
 )
 
 data class HazardReport(
@@ -145,7 +148,10 @@ object HazardAnalyzer {
                 tenGod = dayunTenGod(input.dayMaster, daYun.ganZhi),
                 level = dayunLevel,
                 hit = if (dayunLevel == CalamityLevel.JI) null else pack(freshDayun),
-                years = years
+                years = years,
+                startYear = daYun.startYear,
+                startAge = daYun.startAge,
+                endAge = daYun.endAge
             )
         }
         return HazardReport(

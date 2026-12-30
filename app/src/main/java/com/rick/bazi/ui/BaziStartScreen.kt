@@ -62,6 +62,7 @@ import com.rick.bazi.ui.theme.BaziTheme
 import com.rick.bazi.util.BaziPaiPanUtil
 import com.rick.bazi.util.DateUtils
 import com.rick.bazi.util.DayMasterJudgeSettings
+import com.rick.bazi.yongshen.YongShenSettings
 import java.util.Calendar
 
 private val GradientStart = Color(0xFF667eea)
@@ -281,7 +282,8 @@ fun BaziStartScreen(
                                 selectedValue,
                                 baziModel,
                                 baziInfo,
-                                DayMasterJudgeSettings.get(context)
+                                DayMasterJudgeSettings.get(context),
+                                YongShenSettings.get(context)
                             )
                             baziModel.setBaziDataFromObject(baziData)
                             isLoading = false

@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,6 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rick.bazi.model.DayMasterJudgeMethod
 import com.rick.bazi.util.DayMasterJudgeSettings
+import com.rick.bazi.yongshen.StrategyId
+import com.rick.bazi.yongshen.YongShenSettings
 
 private val BarColor = Color(0xFF667eea)
 
@@ -38,6 +46,8 @@ fun BaziSettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    var strengthMethod by remember { mutableStateOf(DayMasterJudgeSettings.get(context)) }
+    var yongShenStrategy by remember { mutableStateOf(YongShenSettings.get(context)) }
 
     Scaffold(
         modifier = modifier,
@@ -65,7 +75,7 @@ fun BaziSettingsScreen(
                 .padding(16.dp)
         ) {
             Text(
-                text = "身强身弱",
+                text = "日主衰旺算法",
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
@@ -78,9 +88,51 @@ fun BaziSettingsScreen(
                     JudgeOption(
                         label = "帮身克泄耗",
                         description = "按帮身与克泄耗的比例定级",
-                        selected = true,
+                        selected = strengthMethod == DayMasterJudgeMethod.SUPPORT_RATIO,
                         onSelect = {
+                            strengthMethod = DayMasterJudgeMethod.SUPPORT_RATIO
                             DayMasterJudgeSettings.set(context, DayMasterJudgeMethod.SUPPORT_RATIO)
+                        }
+                    )
+                    JudgeOption(
+                        label = "五行权重",
+                        description = "按日主五行占全局的比例定级",
+                        selected = strengthMethod == DayMasterJudgeMethod.WEIGHT_PERCENT,
+                        onSelect = {
+                            strengthMethod = DayMasterJudgeMethod.WEIGHT_PERCENT
+                            DayMasterJudgeSettings.set(context, DayMasterJudgeMethod.WEIGHT_PERCENT)
+                        }
+                    )
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Text(
+                text = "用神选取算法",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            )
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Column {
+                    JudgeOption(
+                        label = "调候优先",
+                        description = "先调候，再通关，最后按衰旺取用神",
+                        selected = yongShenStrategy == StrategyId.TIAOHOU_FIRST,
+                        onSelect = {
+                            yongShenStrategy = StrategyId.TIAOHOU_FIRST
+                            YongShenSettings.set(context, StrategyId.TIAOHOU_FIRST)
+                        }
+                    )
+                    JudgeOption(
+                        label = "衰旺优先",
+                        description = "按日主衰旺、调候和通关选取",
+                        selected = yongShenStrategy == StrategyId.LEGACY,
+                        onSelect = {
+                            yongShenStrategy = StrategyId.LEGACY
+                            YongShenSettings.set(context, StrategyId.LEGACY)
                         }
                     )
                 }

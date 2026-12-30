@@ -286,9 +286,6 @@ private fun DaYunWealthSection(report: DaYunWealthReport) {
         if (report.bestYears.isNotEmpty()) {
             InfoRow("最佳发财年", report.bestYears.joinToString("、"))
         }
-        if (report.worstYears.isNotEmpty()) {
-            InfoRow("需防破财年", report.worstYears.joinToString("、"), DangerColor)
-        }
     }
 }
 
@@ -317,7 +314,7 @@ private fun DaYunWealthCard(dy: DaYunWealth) {
             Text("· $reason", fontSize = 12.sp, color = TextSecondary)
         }
         Spacer(Modifier.height(4.dp))
-        dy.liuNianList.filter { it.result.level != dy.result.level }.forEach { year ->
+        dy.liuNianList.filter { it.result.level != FortuneLevel.FLAT && it.result.level != dy.result.level }.forEach { year ->
             val yearColor = fortuneColor(year.result.level)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("${year.year} ${year.age}岁 ${gzText(year.ganZhi)}", fontSize = 12.sp, color = TextPrimary)

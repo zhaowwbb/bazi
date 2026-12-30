@@ -28,6 +28,15 @@ class DayMasterStrengthCalculatorTest {
     @Test fun aZhuanWangChart1() = check(SupportRatioDayMasterCalculator(), zhuanWangChart1, StrengthLevel.ZHUAN_WANG)
 
     @Test
+    fun rootCountIncludesAnyWoodHiddenStem() {
+        val calculator = SupportRatioDayMasterCalculator()
+        val mainAndMiddle = calculator.calculate(bazi("甲寅｜庚申｜甲申｜壬亥", MALE))
+        assertEquals(2, mainAndMiddle.rootCount)
+        val middleAndResidual = calculator.calculate(bazi("甲辰｜庚申｜甲申｜己未", MALE))
+        assertEquals(2, middleAndResidual.rootCount)
+    }
+
+    @Test
     fun aZhuanWangChart1Scores() {
         val calculator = SupportRatioDayMasterCalculator()
         val data = bazi(zhuanWangChart1.pillars, zhuanWangChart1.gender)

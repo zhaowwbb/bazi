@@ -36,7 +36,7 @@ class SupportRatioDayMasterCalculator(
         var rootCount = 0
         branches.forEachIndexed { index, dz ->
             val cangGan = diZhiUtil.getCanggan(dz)
-            if (isHelp(shiShenUtil.getShiShen(cangGan[0], dayTg))) rootCount++
+            if (cangGan.any { getTianGanWuxing(it) == dayWx }) rootCount++
             cangGan.forEachIndexed { qi, tg ->
                 if (index == 1 && qi == 0 && monthMainHelps) return@forEachIndexed
                 var raw = config.diZhiBase * cangganRatio(dz, qi)

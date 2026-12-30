@@ -74,7 +74,7 @@ fun BaziHazardScreen(
     val shareText = buildString {
         append(report.natal?.summary ?: "原局为顺遂。")
         report.daYun.forEach { node ->
-            append("\n${node.ageRange} ${node.ganZhi.text()} （${node.tenGod}） ${node.level.label}")
+            append("\n${dayunTitle(node)}")
             node.years.forEach { year ->
                 append("\n${year.year} ${year.ganZhi.text()} （${year.tenGod}） ${year.hit.level.label}")
             }
@@ -197,18 +197,12 @@ fun HazardTimelineCard(report: HazardReport) {
 @Composable
 private fun DaYunBlock(node: HazardDaYunNode) {
     Column(Modifier.padding(vertical = 6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(node.ageRange, fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 15.sp)
-            Spacer(Modifier.width(8.dp))
-            Text("${node.ganZhi.text()} （${node.tenGod}）", color = TextPrimary, fontSize = 15.sp)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                node.level.label,
-                color = levelColor(node.level),
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
-            )
-        }
+        Text(
+            dayunTitle(node),
+            fontWeight = FontWeight.Bold,
+            color = levelColor(node.level),
+            fontSize = 15.sp
+        )
         if (node.hit != null) HazardHitBody(node.hit)
         node.years.forEach { year ->
             Column(Modifier.padding(start = 16.dp, top = 6.dp)) {
@@ -250,6 +244,11 @@ private fun HazardHitBody(hit: HazardHit) {
             Text(signal.relief, color = TextSecondary, fontSize = 12.sp)
         }
     }
+}
+
+private fun dayunTitle(node: HazardDaYunNode): String {
+    val endYear = node.startYear + (node.endAge - node.startAge)
+    return "${node.startYear}-$endYear ${node.ganZhi.text()} （${node.tenGod}）${node.startAge}岁 ${node.level.label}"
 }
 
 private fun levelColor(level: CalamityLevel): Color {

@@ -10,6 +10,8 @@ import com.rick.bazi.data.TianGan
 import com.rick.bazi.data.TianGanDiZhi
 import com.rick.bazi.model.DayMasterJudgeMethod
 import com.rick.bazi.ui.BaziViewModel
+import com.rick.bazi.yongshen.StrategyId
+import com.rick.bazi.yongshen.YongShenAlgorithms
 import com.tyme.solar.SolarTerm
 import com.tyme.solar.SolarTime
 import java.time.LocalDate
@@ -26,7 +28,8 @@ class BaziPaiPanUtil {
         gender: String,
         baziModel: BaziViewModel,
         baziInfo: BaziInfo,
-        method: DayMasterJudgeMethod
+        method: DayMasterJudgeMethod,
+        yongShenStrategy: StrategyId = StrategyId.TIAOHOU_FIRST
     ): BaziData {
 
         println("Bazi Paipan[New]: year=$year,month=$month,day=$day,hour=$hour,minute=$minute, gender=$gender ")
@@ -98,14 +101,7 @@ class BaziPaiPanUtil {
         val gj = determineBaziGeJu(data)
         data.gj = gj
 
-        val result = determineYongXiJi(
-            data = data,
-            weights = data.weights,
-            strengthLevel = dayMasterStrength.level,
-            dayMasterPercent = data.dayMasterWeightPercent
-        )
-//        data.yongXiJiResult = result
-        updateBaziDataWithYongXiJi(data, result)
+        YongShenAlgorithms.apply(data, yongShenStrategy)
 
         println("=== Bazi data ===")
         println("用神：${data.yongShenList}")

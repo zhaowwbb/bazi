@@ -533,7 +533,9 @@ class BaziViewModel : ViewModel() {
             baziYongShenList = source.baziYongShenList.toList(),
             xiyongShenSet = source.xiyongShenSet.toSet(),
             jiShenSet = source.jiShenSet.toSet(),
-            yongShenPickMode = source.yongShenPickMode
+            yongShenPickMode = source.yongShenPickMode,
+            wuXingPower = source.wuXingPower,
+            yongShenResult = source.yongShenResult
         )
 
         // 更新 BaziInfo 中的 baziData

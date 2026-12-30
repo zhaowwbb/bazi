@@ -2,6 +2,7 @@ package com.rick.bazi.ui
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -11,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -26,11 +28,13 @@ import com.rick.bazi.util.BaziFormatter.convertTianganToChar
 import com.rick.bazi.util.BaziFormatter.convertDizhiToChar
 import com.rick.bazi.util.BaziFormatter.formatTianganDizhi
 import com.rick.bazi.util.BaziFormatter.shiShenToChinese
-import com.rick.bazi.util.BaziFormatter.formatShiShenWithTianGan
 import androidx.navigation.compose.rememberNavController
 import com.rick.bazi.model.DayMasterStrength
 import com.rick.bazi.model.StrengthLevel
 import com.rick.bazi.util.BaziFormatter.getTianGanWuxing
+import com.rick.bazi.yongshen.StrategyId
+import com.rick.bazi.yongshen.YongShenAlgorithms
+import com.rick.bazi.yongshen.YongShenSettings
 
 // 配色常量
 private val GradientStart = Color(0xFF667eea)
@@ -53,7 +57,18 @@ fun BaziAppAnalysisScreen(
     navController: NavController,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val yongShenStrategy = YongShenSettings.get(context)
     val baziData = baziInfo.baziData
+    remember(
+        yongShenStrategy,
+        baziData.yearTiangan, baziData.yearDizhi,
+        baziData.monthTiangan, baziData.monthDizhi,
+        baziData.dayTiangan, baziData.dayDizhi,
+        baziData.hourTiangan, baziData.hourDizhi
+    ) {
+        YongShenAlgorithms.apply(baziData, yongShenStrategy)
+    }
 
     Scaffold(
         topBar = {
@@ -89,7 +104,7 @@ fun BaziAppAnalysisScreen(
             // 3. 五行强弱分析
             WuXingStrengthCard(baziData)
 
-            // 4. 喜用神与忌神
+            // 4. 用神和忌神
             YongShenAnalysisCard(baziData)
             YongShenJiShenCard(baziData)
 
@@ -276,21 +291,64 @@ private fun PillarColumn(
 
 @Composable
 private fun DayMasterStrengthCard(data: BaziData) {
-    val strength = SupportRatioDayMasterCalculator().calculate(data)
-
     AnalysisCard(
         title = "日主旺衰",
         icon = { Icon(Icons.Default.Favorite, contentDescription = null, tint = BadColor) }
     ) {
-        Text(
-            text = "当前算法：帮身克泄耗",
-            fontSize = 14.sp,
-            color = TextSecondary
-        )
-        Spacer(Modifier.height(8.dp))
-
-        DayMasterStrengthContent(strength)
+        if (usesTiaohou(data)) {
+            Text(
+                text = "当前算法：调候优先",
+                fontSize = 14.sp,
+                color = TextSecondary
+            )
+            Spacer(Modifier.height(8.dp))
+            val strength = data.yongShenResult?.strength
+            if (strength == null) {
+                AlgorithmHint("调候优先没有写入日主衰旺。请确认 TiaohouFirstStrategy 的结果带有 DayMasterStrength。")
+            } else {
+                TiaohouStrengthContent(strength)
+                Spacer(Modifier.height(8.dp))
+                AlgorithmHint("旺衰只分身强、身弱、中和；命局从势时标为从格。得令、得地、得势和根数沿用帮身克泄耗的分项。帮身占比按调候力量计算，日干不计入。")
+            }
+        } else {
+            Text(
+                text = "当前算法：衰旺优先",
+                fontSize = 14.sp,
+                color = TextSecondary
+            )
+            Spacer(Modifier.height(8.dp))
+            DayMasterStrengthContent(
+                dayMasterStrengthCalculator(DayMasterJudgeSettings.get(LocalContext.current)).calculate(data)
+            )
+        }
     }
+}
+
+@Composable
+private fun TiaohouStrengthContent(strength: DayMasterStrength) {
+    val strengthText = when (strength.level) {
+        StrengthLevel.FOLLOW -> "从格"
+        StrengthLevel.STRONG, StrengthLevel.SLIGHTLY_STRONG, StrengthLevel.ZHUAN_WANG -> "身强"
+        StrengthLevel.WEAK, StrengthLevel.SLIGHTLY_WEAK -> "身弱"
+        else -> "中和"
+    }
+    val strengthColor = when (strengthText) {
+        "身强" -> BadColor
+        "身弱" -> InfoColor
+        else -> GoodColor
+    }
+    InfoItem("日主五行", WuXingExt.getWuXingText(strength.wuxing))
+    InfoItem("旺衰程度", strengthText, strengthColor)
+    InfoItem(
+        "得月令", if (strength.deLing) "是 ✓" else "否 ✗",
+        if (strength.deLing) GoodColor else BadColor
+    )
+    InfoItem("地支根数", "${strength.rootCount}个")
+    InfoItem("得令", String.format("%.1f/40", strength.deLingScore))
+    InfoItem("得地", String.format("%.1f/35", strength.deDiScore))
+    InfoItem("得势", String.format("%.1f/25", strength.deShiScore))
+    InfoItem("帮身占比", String.format("%.1f%%", strength.ratio * 100f))
+    StrengthProgress(strength.ratio.coerceIn(0f, 1f), strengthColor)
 }
 
 @Composable
@@ -347,19 +405,33 @@ private fun StrengthProgress(progress: Float, color: Color) {
 
 @Composable
 private fun WuXingStrengthCard(data: BaziData) {
-    val weights = mapOf(
-        "金" to data.jinWeight,
-        "木" to data.muWeight,
-        "水" to data.shuiWeight,
-        "火" to data.huoWeight,
-        "土" to data.tuWeight
-    )
+    val power = data.wuXingPower
+    val weights = if (usesTiaohou(data) && power != null) {
+        mapOf(
+            "金" to power.jin,
+            "木" to power.mu,
+            "水" to power.shui,
+            "火" to power.huo,
+            "土" to power.tu
+        )
+    } else {
+        mapOf(
+            "金" to data.jinWeight,
+            "木" to data.muWeight,
+            "水" to data.shuiWeight,
+            "火" to data.huoWeight,
+            "土" to data.tuWeight
+        )
+    }
 
     AnalysisCard(
         title = "五行强弱",
         icon = { Icon(Icons.Default.Analytics, contentDescription = null, tint = InfoColor) }
     ) {
-        val maxWeight = weights.values.maxOrNull() ?: 1f
+        if (usesTiaohou(data) && power == null) {
+            AlgorithmHint("调候优先没有五行力量。请让 calcWuXingPower 的结果写到 wuXingPower。")
+        }
+        val maxWeight = weights.values.maxOrNull()?.takeIf { it > 0f } ?: 1f
 
         weights.forEach { (name, weight) ->
             Row(
@@ -410,99 +482,100 @@ private fun getWuXingColor(name: String): Color = when (name) {
 
 @Composable
 private fun YongShenJiShenCard(data: BaziData) {
+    val picked = data.yongShenResult
+    val yong = listOfNotNull(picked?.yong)
+    val ji = picked?.ji ?: data.yongXiJiResult.jiShenList
+
     AnalysisCard(
-        title = "喜用神与忌神",
+        title = "用神和忌神",
         icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentGold) }
     ) {
-
-        
-        // 用神
         Text(
             text = "用神",
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = GoodColor
         )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = data.yongShenList.joinToString("、") { formatShiShenWithTianGan(it, data.dayTiangan) },
-            fontSize = 14.sp,
-            color = TextPrimary
-        )
+        Spacer(Modifier.height(8.dp))
+        WuXingElementRow(yong)
 
         Spacer(Modifier.height(12.dp))
 
-        // 喜神
-        Text(
-            text = "喜神",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = InfoColor
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = data.xiyongShenSet.joinToString("、") { formatShiShenWithTianGan(it, data.dayTiangan) },
-            fontSize = 14.sp,
-            color = TextPrimary
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        // 忌神
         Text(
             text = "忌神",
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = BadColor
         )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = data.jiShenList.joinToString("、") { formatShiShenWithTianGan(it, data.dayTiangan) },
-            fontSize = 14.sp,
-            color = TextPrimary
-        )
+        Spacer(Modifier.height(8.dp))
+        WuXingElementRow(ji)
+    }
+}
 
-        if (data.tiaohouShenList.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "调候用神",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = AccentGold
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = data.tiaohouShenList.joinToString("、") { formatShiShenWithTianGan(it, data.dayTiangan) },
-                fontSize = 14.sp,
-                color = TextPrimary
-            )
-        }
-        if (data.tongguanShenList.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "通关用神",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = AccentGold
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = data.tongguanShenList.joinToString("、") { formatShiShenWithTianGan(it, data.dayTiangan) },
-                fontSize = 14.sp,
-                color = TextPrimary
-            )
+@Composable
+private fun WuXingElementRow(elements: List<WuXing>) {
+    if (elements.isEmpty()) {
+        Text(text = "无", fontSize = 14.sp, color = TextPrimary)
+        return
+    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        elements.forEach { element ->
+            val name = WuXingExt.getWuXingText(element)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                WuXingIcon(name)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = name,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = TextPrimary
+                )
+            }
         }
     }
 }
 
 @Composable
+private fun WuXingIcon(name: String) {
+    val color = getWuXingColor(name)
+    Box(
+        modifier = Modifier
+            .size(28.dp)
+            .background(color, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = wuXingIcon(name),
+            contentDescription = name,
+            tint = if (name == "金") Color(0xFF5C4A00) else Color.White,
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+private fun wuXingIcon(name: String) = when (name) {
+    "金" -> Icons.Default.Diamond
+    "木" -> Icons.Default.Park
+    "水" -> Icons.Default.WaterDrop
+    "火" -> Icons.Default.LocalFireDepartment
+    else -> Icons.Default.Landscape
+}
+
+@Composable
 private fun GeJuCard(data: BaziData) {
-    val geJu = data.gj
+    val geJu = data.yongShenResult?.geJu ?: data.gj
 
     AnalysisCard(
         title = "日主格局",
         icon = { Icon(Icons.Default.Star, contentDescription = null, tint = AccentGold) }
     ) {
+        if (usesTiaohou(data) && geJu != data.gj) {
+            AlgorithmHint("调候优先判为从格，格局已改为${geJuToChinese(geJu)}。未成从格时仍用月令格局。")
+            Spacer(Modifier.height(8.dp))
+        }
         InfoItem("格局类型", geJuToChinese(geJu))
         InfoItem("格局特点", getGeJuFeature(geJu))
 
@@ -526,18 +599,27 @@ private fun YongShenAnalysisCard(data: BaziData) {
         title = "用神分析",
         icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = InfoColor) }
     ) {
-        Text(
-            text = "${data.yongXiJiResult.yongShenReason}",
-            fontSize = 14.sp,
-            color = TextPrimary,
-            lineHeight = 22.sp
-        )
+        val reason = if (usesTiaohou(data)) {
+            data.yongShenResult?.trace?.joinToString("\n").orEmpty()
+        } else {
+            data.yongXiJiResult.yongShenReason
+        }
+        if (reason.isBlank()) {
+            AlgorithmHint("没有用神理由。调候优先应把命中层级写进 trace；原有算法应写 yongShenReason。")
+        } else {
+            Text(
+                text = reason,
+                fontSize = 14.sp,
+                color = TextPrimary,
+                lineHeight = 22.sp
+            )
+        }
     }
 }
 
 @Composable
 private fun CharacterAnalysisCard(data: BaziData) {
-    val character = analyzeCharacter(data)
+    val character = data.yongShenResult?.character?.takeIf { it.isNotBlank() } ?: analyzeCharacter(data)
 
     AnalysisCard(
         title = "性格分析",
@@ -554,7 +636,7 @@ private fun CharacterAnalysisCard(data: BaziData) {
 
 @Composable
 private fun CareerRecommendationCard(data: BaziData) {
-    val careers = recommendCareers(data)
+    val careers = data.yongShenResult?.careers?.takeIf { it.isNotEmpty() } ?: recommendCareers(data)
 
     AnalysisCard(
         title = "推荐职业",
@@ -586,7 +668,8 @@ private fun CareerRecommendationCard(data: BaziData) {
 
 @Composable
 private fun SixRelationsCard(data: BaziData) {
-    val relations = analyzeSixRelations(data)
+    val relations = data.yongShenResult?.sixRelations?.takeIf { it.isNotEmpty() }
+        ?: analyzeSixRelations(data)
 
     AnalysisCard(
         title = "六亲缘分",
@@ -596,6 +679,19 @@ private fun SixRelationsCard(data: BaziData) {
             InfoItem(relation, description)
         }
     }
+}
+
+private fun usesTiaohou(data: BaziData): Boolean =
+    data.yongShenPickMode == StrategyId.TIAOHOU_FIRST.name
+
+@Composable
+private fun AlgorithmHint(text: String) {
+    Text(
+        text = text,
+        fontSize = 13.sp,
+        color = TextSecondary,
+        lineHeight = 18.sp
+    )
 }
 
 // ========== 辅助函数 ==========
@@ -849,10 +945,12 @@ private fun buildAnalysisText(data: BaziData): String {
     sb.append("【喜用神】${data.yongShenList.joinToString("、") { shiShenToChinese(it) }}\n")
     sb.append("【忌神】${data.jiShenList.joinToString("、") { shiShenToChinese(it) }}\n\n")
 
-    sb.append("【性格分析】\n${analyzeCharacter(data)}\n\n")
+    val character = data.yongShenResult?.character?.takeIf { it.isNotBlank() } ?: analyzeCharacter(data)
+    sb.append("【性格分析】\n$character\n\n")
 
     sb.append("【推荐职业】\n")
-    recommendCareers(data).forEach { sb.append("• $it\n") }
+    val careers = data.yongShenResult?.careers?.takeIf { it.isNotEmpty() } ?: recommendCareers(data)
+    careers.forEach { sb.append("• $it\n") }
 
     return sb.toString()
 }

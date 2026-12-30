@@ -125,7 +125,7 @@ class DaYunWealthAnalyzer(
             baseLevelLabel = baseReport.levelLabel,
             daYunList = rows,
             bestYears = years.filter { it.result.level == FortuneLevel.GREAT_GAIN || it.result.level == FortuneLevel.GAIN }.map { it.year },
-            worstYears = years.filter { it.result.level == FortuneLevel.GREAT_LOSS || it.result.level == FortuneLevel.LOSS }.map { it.year },
+            worstYears = years.filter { it.result.level == FortuneLevel.SLIGHT_LOSS || it.result.level == FortuneLevel.LOSS || it.result.level == FortuneLevel.GREAT_LOSS }.map { it.year },
             wealthDaYun = rows.filter { it.result.level == FortuneLevel.GREAT_GAIN || it.result.level == FortuneLevel.GAIN }.map { it.info.ganZhi },
             lossDaYun = rows.filter { it.result.level == FortuneLevel.GREAT_LOSS || it.result.level == FortuneLevel.LOSS }.map { it.info.ganZhi }
         )
